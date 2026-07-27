@@ -1,0 +1,673 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RH Leader Performance Review & Goal Generator</title>
+    <style>
+        /* Typography - Baron Sans with clean fallbacks */
+        @font-face {
+            font-family: 'Baron Sans';
+            src: local('Baron Sans'), local('BaronSans-Regular'),
+                 url('https://fonts.cdnfonts.com/s/93129/BaronSans-Regular.woff') format('woff');
+            font-weight: 400;
+            font-style: normal;
+        }
+        @font-face {
+            font-family: 'Baron Sans';
+            src: local('Baron Sans Bold'), local('BaronSans-Bold'),
+                 url('https://fonts.cdnfonts.com/s/93129/BaronSans-Bold.woff') format('woff');
+            font-weight: 700;
+            font-style: normal;
+        }
+
+        :root {
+            --color-black: #000000;
+            --color-dark-gray: #1a1a1a;
+            --color-mid-gray: #666666;
+            --color-light-gray: #f4f4f4;
+            --color-border: #e0e0e0;
+            --color-white: #ffffff;
+            --font-main: 'Baron Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: var(--font-main);
+            background-color: var(--color-white);
+            color: var(--color-dark-gray);
+            line-height: 1.6;
+            letter-spacing: 0.03em;
+            padding: 40px 20px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        /* Header / Branding */
+        header {
+            text-align: center;
+            border-bottom: 2px solid var(--color-black);
+            padding-bottom: 25px;
+            margin-bottom: 40px;
+        }
+
+        header h1 {
+            font-size: 32px;
+            font-weight: 700;
+            letter-spacing: 0.2em;
+            text-transform: uppercase;
+            margin-bottom: 8px;
+            color: var(--color-black);
+        }
+
+        header p {
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 0.25em;
+            color: var(--color-mid-gray);
+        }
+
+        /* Section Layout */
+        .section {
+            margin-bottom: 40px;
+        }
+
+        .section-title {
+            font-size: 13px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.15em;
+            border-bottom: 1px solid var(--color-border);
+            padding-bottom: 8px;
+            margin-bottom: 20px;
+            color: var(--color-black);
+        }
+
+        .instructions-box {
+            background-color: var(--color-light-gray);
+            padding: 24px;
+            margin-bottom: 30px;
+            border-left: 3px solid var(--color-black);
+        }
+
+        .instructions-box p {
+            font-size: 12px;
+            color: var(--color-dark-gray);
+            margin-bottom: 12px;
+        }
+
+        /* Form Controls */
+        .grid-2col {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 24px;
+            margin-bottom: 24px;
+        }
+
+        @media (max-width: 700px) {
+            .grid-2col {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label.form-label {
+            display: block;
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            margin-bottom: 10px;
+        }
+
+        textarea, input[type="text"] {
+            width: 100%;
+            padding: 12px;
+            font-family: var(--font-main);
+            font-size: 12px;
+            border: 1px solid var(--color-border);
+            background: var(--color-white);
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        textarea:focus, input[type="text"]:focus {
+            border-color: var(--color-black);
+        }
+
+        textarea {
+            height: 220px;
+            resize: vertical;
+        }
+
+        /* Expanded Multi-select Competency Box */
+        .competency-group {
+            border: 1px solid var(--color-border);
+            padding: 20px;
+            background: var(--color-white);
+            min-height: 480px;
+        }
+
+        .category-header {
+            font-size: 10px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.15em;
+            color: var(--color-black);
+            background: var(--color-light-gray);
+            padding: 6px 10px;
+            margin: 14px 0 10px 0;
+        }
+
+        .category-header:first-child {
+            margin-top: 0;
+        }
+
+        .pill-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+
+        .pill-checkbox {
+            display: none;
+        }
+
+        /* Tooltip Wrapper & Unclipped Positioning */
+        .pill-wrapper {
+            position: relative;
+            display: inline-block;
+        }
+
+        .pill-label {
+            display: inline-block;
+            font-size: 10px;
+            letter-spacing: 0.05em;
+            padding: 7px 12px;
+            border: 1px solid var(--color-border);
+            background: var(--color-white);
+            color: var(--color-dark-gray);
+            cursor: pointer;
+            user-select: none;
+            transition: all 0.15s ease;
+        }
+
+        .pill-label:hover {
+            border-color: var(--color-black);
+        }
+
+        .pill-checkbox:checked + .pill-label {
+            background: var(--color-black);
+            color: var(--color-white);
+            border-color: var(--color-black);
+        }
+
+        /* Fully Visible Tooltip Box */
+        .tooltip-text {
+            visibility: hidden;
+            width: 240px;
+            background-color: var(--color-black);
+            color: var(--color-white);
+            font-size: 10px;
+            line-height: 1.45;
+            padding: 10px 14px;
+            position: absolute;
+            z-index: 9999;
+            bottom: 125%;
+            left: 50%;
+            transform: translateX(-50%);
+            opacity: 0;
+            transition: opacity 0.2s ease, visibility 0.2s ease;
+            pointer-events: none;
+            box-shadow: 0px 6px 16px rgba(0,0,0,0.3);
+            text-align: left;
+            font-weight: normal;
+        }
+
+        .tooltip-text::after {
+            content: "";
+            position: absolute;
+            top: 100%;
+            left: 50%;
+            margin-left: -6px;
+            border-width: 6px;
+            border-style: solid;
+            border-color: var(--color-black) transparent transparent transparent;
+        }
+
+        .pill-wrapper:hover {
+            z-index: 10000;
+        }
+
+        .pill-wrapper:hover .tooltip-text {
+            visibility: visible;
+            opacity: 1;
+        }
+
+        /* Generator Controls */
+        .ai-generator-panel {
+            background-color: var(--color-light-gray);
+            border: 1px solid var(--color-black);
+            padding: 24px;
+            margin-bottom: 30px;
+        }
+
+        .generate-btn {
+            width: 100%;
+            background: var(--color-black);
+            color: var(--color-white);
+            border: 1px solid var(--color-black);
+            padding: 14px 24px;
+            font-family: var(--font-main);
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.15em;
+            cursor: pointer;
+            transition: background 0.2s ease;
+            margin-top: 10px;
+        }
+
+        .generate-btn:hover {
+            background: #333333;
+        }
+
+        /* Action Buttons */
+        .form-actions {
+            margin-top: 40px;
+            text-align: right;
+        }
+
+        .submit-btn {
+            background: var(--color-black);
+            color: var(--color-white);
+            border: 1px solid var(--color-black);
+            padding: 14px 32px;
+            font-family: var(--font-main);
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.15em;
+            cursor: pointer;
+            transition: background 0.2s ease;
+        }
+
+        .submit-btn:hover {
+            background: #333333;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <header>
+            <h1>RH</h1>
+            <p>Leader Performance Review & Goal Generator</p>
+        </header>
+
+        <form id="review-form" onsubmit="event.preventDefault(); alert('Evaluation and Goals Submitted Successfully.');">
+
+            <!-- Overview Instructions -->
+            <div class="section">
+                <div class="section-title">Evaluation Guidelines</div>
+                <div class="instructions-box">
+                    <p>This evaluation provides a space for reflecting on the Team Member’s accomplishments, how their actions align with our Values, and identifying opportunities for growth. Enter the Team Member's name, add key accomplishments and optional metrics, hover over any competency pill to view its definition, and select options to generate an empowering, personalized RH-toned assessment narrative and actionable goals.</p>
+                </div>
+            </div>
+
+            <!-- Select Competencies & Inputs -->
+            <div class="section">
+                <div class="section-title">1. Review Details & Competency Selection</div>
+                <div class="ai-generator-panel">
+                    
+                    <!-- Team Member Name Field -->
+                    <div class="form-group">
+                        <label class="form-label" for="tm-name">Team Member Name</label>
+                        <input type="text" id="tm-name" placeholder="E.g., Alexandra, Marcus, Jordan...">
+                    </div>
+
+                    <div class="grid-2col">
+                        
+                        <!-- Strengths -->
+                        <div class="form-group">
+                            <label class="form-label">Select Strengths</label>
+                            <div class="competency-group">
+                                
+                                <div class="category-header">Our Values</div>
+                                <div class="pill-container">
+                                    <div class="pill-wrapper">
+                                        <input type="checkbox" id="s_people" class="pill-checkbox" value="s_people">
+                                        <label for="s_people" class="pill-label">People First & Energy</label>
+                                        <span class="tooltip-text">High energy that energizes others. Smart, creative, driven, and focused on answers over problems. Concerned with what’s right over who’s right.</span>
+                                    </div>
+
+                                    <div class="pill-wrapper">
+                                        <input type="checkbox" id="s_quality" class="pill-checkbox" value="s_quality">
+                                        <label for="s_quality" class="pill-label">Quality Standards</label>
+                                        <span class="tooltip-text">Visible high standards in presentation, preparedness, skills, communication, and accuracy in work product without sacrificing quality.</span>
+                                    </div>
+
+                                    <div class="pill-wrapper">
+                                        <input type="checkbox" id="s_service" class="pill-checkbox" value="s_service">
+                                        <label for="s_service" class="pill-label">Servant Leadership</label>
+                                        <span class="tooltip-text">Delivers first-class service internally and externally. Removes obstacles and empowers associates to 'Do the Right Thing.'</span>
+                                    </div>
+
+                                    <div class="pill-wrapper">
+                                        <input type="checkbox" id="s_innovation" class="pill-checkbox" value="s_innovation">
+                                        <label for="s_innovation" class="pill-label">Innovation & Courage</label>
+                                        <span class="tooltip-text">Challenges status quo, questions conventional approaches, embraces discomfort, and puts forth courageous new ideas.</span>
+                                    </div>
+                                </div>
+
+                                <div class="category-header">Leadership & Culture</div>
+                                <div class="pill-container">
+                                    <div class="pill-wrapper">
+                                        <input type="checkbox" id="s_leads_example" class="pill-checkbox" value="s_leads_example">
+                                        <label for="s_leads_example" class="pill-label">Leads by Example</label>
+                                        <span class="tooltip-text">Models sound leader attributes and exemplifies RH Values through actions regardless of situation.</span>
+                                    </div>
+
+                                    <div class="pill-wrapper">
+                                        <input type="checkbox" id="s_dev_others" class="pill-checkbox" value="s_dev_others">
+                                        <label for="s_dev_others" class="pill-label">Develops Leaders</label>
+                                        <span class="tooltip-text">Seizes opportunities to teach, coach, and mentor. Improves team productivity and prepares team members for new roles.</span>
+                                    </div>
+
+                                    <div class="pill-wrapper">
+                                        <input type="checkbox" id="s_accountability" class="pill-checkbox" value="s_accountability">
+                                        <label for="s_accountability" class="pill-label">Accountability & Pride</label>
+                                        <span class="tooltip-text">Demonstrates pride, reliability, and ownership of work. Follows through on assignments within deadlines.</span>
+                                    </div>
+                                </div>
+
+                                <div class="category-header">Execution & Results</div>
+                                <div class="pill-container">
+                                    <div class="pill-wrapper">
+                                        <input type="checkbox" id="s_resilience" class="pill-checkbox" value="s_resilience">
+                                        <label for="s_resilience" class="pill-label">Resilience & Flexibility</label>
+                                        <span class="tooltip-text">Deals effectively with pressure, recovers quickly from setbacks, and adapts flexibly to new conditions.</span>
+                                    </div>
+
+                                    <div class="pill-wrapper">
+                                        <input type="checkbox" id="s_results" class="pill-checkbox" value="s_results">
+                                        <label for="s_results" class="pill-label">Gets Results</label>
+                                        <span class="tooltip-text">Utilizes competencies to accomplish objectives effectively, planning and completing acceptable quantities of thorough work.</span>
+                                    </div>
+
+                                    <div class="pill-wrapper">
+                                        <input type="checkbox" id="s_strategic" class="pill-checkbox" value="s_strategic">
+                                        <label for="s_strategic" class="pill-label">Strategic Thinking</label>
+                                        <span class="tooltip-text">Formulates long-term priorities, analyzes problems accurately, and exercises sound judgment in ambiguity.</span>
+                                    </div>
+                                </div>
+
+                            </div>
+                        </div>
+
+                        <!-- Opportunities -->
+                        <div class="form-group">
+                            <label class="form-label">Select Opportunities for Growth</label>
+                            <div class="competency-group">
+                                
+                                <div class="category-header">Our Values</div>
+                                <div class="pill-container">
+                                    <div class="pill-wrapper">
+                                        <input type="checkbox" id="o_people" class="pill-checkbox" value="o_people">
+                                        <label for="o_people" class="pill-label">People Focus / Team Alignment</label>
+                                        <span class="tooltip-text">Growth area: Eliminating ego to focus on what’s right rather than who’s right, and driving high-energy team alignment.</span>
+                                    </div>
+
+                                    <div class="pill-wrapper">
+                                        <input type="checkbox" id="o_quality" class="pill-checkbox" value="o_quality">
+                                        <label for="o_quality" class="pill-label">Quality & Accuracy</label>
+                                        <span class="tooltip-text">Growth area: Delivering accurate and efficient work product with edge and urgency without compromising quality standards.</span>
+                                    </div>
+
+                                    <div class="pill-wrapper">
+                                        <input type="checkbox" id="o_service" class="pill-checkbox" value="o_service">
+                                        <label for="o_service" class="pill-label">Service & Support</label>
+                                        <span class="tooltip-text">Growth area: Proactively removing operational obstacles and providing support so associates feel empowered.</span>
+                                    </div>
+
+                                    <div class="pill-wrapper">
+                                        <input type="checkbox" id="o_innovation" class="pill-checkbox" value="o_innovation">
+                                        <label for="o_innovation" class="pill-label">Innovation & Openness</label>
+                                        <span class="tooltip-text">Growth area: Solicit feedback, embrace discomfort, and be willing to refine or destroy best work to get better.</span>
+                                    </div>
+                                </div>
+
+                                <div class="category-header">Leadership & Culture</div>
+                                <div class="pill-container">
+                                    <div class="pill-wrapper">
+                                        <input type="checkbox" id="o_communication" class="pill-checkbox" value="o_communication">
+                                        <label for="o_communication" class="pill-label">Communication & Clarity</label>
+                                        <span class="tooltip-text">Growth area: Engaging in meaningful two-way conversations, listening attentively, and using positive language.</span>
+                                    </div>
+
+                                    <div class="pill-wrapper">
+                                        <input type="checkbox" id="o_trust" class="pill-checkbox" value="o_trust">
+                                        <label for="o_trust" class="pill-label">Partnership & Trust</label>
+                                        <span class="tooltip-text">Growth area: Building cross-functional alliances, collaborating across boundaries, and addressing trust issues directly.</span>
+                                    </div>
+
+                                    <div class="pill-wrapper">
+                                        <input type="checkbox" id="o_delegation" class="pill-checkbox" value="o_delegation">
+                                        <label for="o_delegation" class="pill-label">Extending Influence & Delegation</label>
+                                        <span class="tooltip-text">Growth area: Providing clear guidance while granting autonomy to accomplish work, extending influence beyond command.</span>
+                                    </div>
+                                </div>
+
+                                <div class="category-header">Execution & Results</div>
+                                <div class="pill-container">
+                                    <div class="pill-wrapper">
+                                        <input type="checkbox" id="o_continual_learn" class="pill-checkbox" value="o_continual_learn">
+                                        <label for="o_continual_learn" class="pill-label">Continual Learning</label>
+                                        <span class="tooltip-text">Growth area: Assessing own weaknesses, pursuing self-development, and seeking continuous learning opportunities.</span>
+                                    </div>
+
+                                    <div class="pill-wrapper">
+                                        <input type="checkbox" id="o_decisiveness" class="pill-checkbox" value="o_decisiveness">
+                                        <label for="o_decisiveness" class="pill-label">Decisiveness & Problem Solving</label>
+                                        <span class="tooltip-text">Growth area: Making timely, well-informed decisions even with limited data, and generating alternative solutions.</span>
+                                    </div>
+                                </div>
+
+                            </div>
+                        </div>
+
+                    </div>
+
+                    <div class="grid-2col">
+                        <div class="form-group">
+                            <label class="form-label" for="specific-highlights">Key Accomplishments & Impact Highlights (Optional)</label>
+                            <input type="text" id="specific-highlights" placeholder="E.g., Q3 gallery opening, leading team training, supply chain optimization...">
+                        </div>
+
+                        <!-- Optional Metrics & KPIs Field -->
+                        <div class="form-group">
+                            <label class="form-label" for="metrics-kpis">Key Metrics & KPIs (Optional)</label>
+                            <input type="text" id="metrics-kpis" placeholder="E.g., +14% sales vs budget, 98% client satisfaction, reduced turnaround by 3 days...">
+                        </div>
+                    </div>
+
+                    <button type="button" class="generate-btn" onclick="generateReviewAndGoals()">✦ Generate Personalized Assessment & Goals</button>
+                </div>
+            </div>
+
+            <!-- Generated Review Narrative -->
+            <div class="section">
+                <div class="section-title">2. Generated Performance Assessment</div>
+                <div class="form-group">
+                    <label class="form-label" for="leader-evaluation">Personalized Leader Assessment Narrative</label>
+                    <textarea id="leader-evaluation" placeholder="Your generated performance review narrative will appear here. Edit freely..."></textarea>
+                </div>
+            </div>
+
+            <!-- Generated Simple Goals -->
+            <div class="section">
+                <div class="section-title">3. Simple Next Steps & Growth Goals</div>
+                <div class="form-group">
+                    <label class="form-label" for="generated-goals">Development Goals</label>
+                    <textarea id="generated-goals" placeholder="Actionable growth goals based on selected opportunities will appear here..."></textarea>
+                </div>
+            </div>
+
+            <div class="form-actions">
+                <button type="submit" class="submit-btn">Save & Complete Review</button>
+            </div>
+        </form>
+    </div>
+
+    <script>
+        // Inspiring Narrative Fragments for Strengths
+        const strengthNarratives = {
+            s_people: "brings vibrant physical and mental energy to our culture—consistently energizing those around them, focusing relentless drive on answers rather than problems, and prioritizing what is right over who is right",
+            s_quality: "exhibits an uncompromised commitment to quality, reflecting our belief that quality starts with our people and must be visible in every detail of work, presentation, and standards",
+            s_service: "embodies servant leadership at its highest level—living our 'People First' ethos by removing obstacles for teammates and delivering first-class service internally and externally",
+            s_innovation: "demonstrates remarkable courage by challenging the status quo, asking 'why?' and 'why not?', and embracing the discomfort required to breathe new life into our work",
+            s_leads_example: "serves as a pillar of integrity and leadership, modeling sound leader attributes and living our Values and Beliefs regardless of the circumstances",
+            s_dev_others: "acts as a true culture multiplier—seizing every opportunity to teach, coach, and mentor, elevating the capabilities of others and building the next generation of RH leaders",
+            s_accountability: "takes deep pride and ownership in their work, demonstrating disciplined execution, total reliability, and a steadfast commitment to delivering exceptional work product",
+            s_resilience: "navigates pressure with extraordinary grace and mental agility—recovering rapidly from setbacks and modeling a flexible mindset through changing conditions",
+            s_results: "consistently translates vision into reality—utilizing core competencies to drive exceptional results and deliver thorough, high-impact work",
+            s_strategic: "demonstrates strategic clarity—identifying root causes, weighing complex variables, and making sound decisions aligned with the long-term interest of Team RH"
+        };
+
+        // Dynamic Growth Narrative Generator for Opportunities
+        function getOpportunityNarrative(key, name) {
+            const oppMap = {
+                o_people: `To continue accelerating ${name}'s growth trajectory, the next evolution lies in deepening collaborative alignment—leaving ego behind and fully uniting the team around shared answers.`,
+                o_quality: `The key opportunity for ${name}'s expansion is cultivating a sharp sense of urgency while maintaining uncompromised accuracy, ensuring speed always enhances rather than sacrifices quality.`,
+                o_service: `Looking forward, ${name} can elevate their leadership by actively practicing servant leadership—proactively identifying and removing operational roadblocks so their team can thrive.`,
+                o_innovation: `An exciting area of opportunity for ${name} is stepping boldly into discomfort—proactively soliciting feedback and demonstrating the courage to refine best work to reach new heights.`,
+                o_communication: `To broaden ${name}'s influence across Team RH, focusing on intentional, two-way communication will be powerful—listening attentively and using solution-focused language to inspire clarity.`,
+                o_trust: `A valuable horizon for ${name}'s development is expanding reach beyond immediate boundaries—building enduring cross-functional partnerships rooted in deep mutual trust.`,
+                o_delegation: `As ${name} continues to scale, the focus will shift toward strategic delegation—providing clear vision while granting team members the autonomy required to stretch and lead.`,
+                o_continual_learn: `To maximize ${name}'s long-term impact, committing to continuous learning and self-reflection will unlock full potential and prepare them for higher-level leadership.`,
+                o_decisiveness: `To amplify ${name}'s momentum, developing swift decisiveness in ambiguous situations will empower them to make well-informed, courageous choices even with limited data.`
+            };
+            return oppMap[key] || "";
+        }
+
+        // Goal Templates for Opportunities
+        function getGoal1(key, name) {
+            const goalMap = {
+                o_people: `Goal 1: Focus on active listening during team syncs—prioritizing team alignment ('what is right') over personal viewpoint ('who is right').`,
+                o_quality: `Goal 1: Establish structured review checkpoints for high-impact deliverables to ensure execution speed never compromises RH's high standard of quality.`,
+                o_service: `Goal 1: Conduct weekly check-ins centered on identifying and actively removing operational bottlenecks for team members.`,
+                o_innovation: `Goal 1: Solicit monthly coaching feedback from peers and leadership, actively embracing new ideas to challenge conventional methods.`,
+                o_communication: `Goal 1: Drive clarity by framing communication around resolution-focused language and fostering open, two-way dialogs.`,
+                o_trust: `Goal 1: Schedule quarterly cross-functional alignment sessions with key partners to strengthen collaboration and build strategic trust.`,
+                o_delegation: `Goal 1: Delegate ownership of key project workstreams, providing team members clear end-state vision while granting execution autonomy.`,
+                o_continual_learn: `Goal 1: Perform a quarterly self-assessment to identify development areas and complete targeted learning experiences to broaden skills.`,
+                o_decisiveness: `Goal 1: Practice timely decision-making by evaluating key data efficiently and confidently choosing actionable courses of action.`
+            };
+            return goalMap[key] || `Goal 1: Focus on improving execution in key development areas through monthly coaching.`;
+        }
+
+        function formatAchievementsNarrative(rawInput, tmName) {
+            let text = rawInput.trim();
+            if (!text) return "";
+
+            text = text.charAt(0).toLowerCase() + text.slice(1);
+            if (text.endsWith('.')) {
+                text = text.slice(0, -1);
+            }
+
+            return ` Their dedication was particularly evident in their work surrounding ${text}, where they took full ownership, raised the bar for performance, and demonstrated true leadership in action.`;
+        }
+
+        function formatMetricsNarrative(rawMetrics, tmName) {
+            let text = rawMetrics.trim();
+            if (!text) return "";
+
+            if (text.endsWith('.')) {
+                text = text.slice(0, -1);
+            }
+
+            return ` Furthermore, their direct contribution to Team RH is reflected in key measurable results: ${text}. These outcomes underscore their ability to turn standards into tangible business impact.`;
+        }
+
+        function getCheckedValues(containerQuery) {
+            const checkboxes = document.querySelectorAll(containerQuery);
+            const selected = [];
+            checkboxes.forEach(cb => {
+                if (cb.checked) selected.push(cb.value);
+            });
+            return selected;
+        }
+
+        function generateReviewAndGoals() {
+            const tmNameInput = document.getElementById('tm-name').value.trim();
+            const tmName = tmNameInput ? tmNameInput : "the Team Member";
+
+            const selectedStrengths = getCheckedValues('#s_people, #s_quality, #s_service, #s_innovation, #s_leads_example, #s_dev_others, #s_accountability, #s_resilience, #s_results, #s_strategic');
+            const selectedOpportunities = getCheckedValues('#o_people, #o_quality, #o_service, #o_innovation, #o_communication, #o_trust, #o_delegation, #o_continual_learn, #o_decisiveness');
+            
+            const rawHighlights = document.getElementById('specific-highlights').value;
+            const rawMetrics = document.getElementById('metrics-kpis').value;
+
+            if (selectedStrengths.length === 0 || selectedOpportunities.length === 0) {
+                alert("Please select at least one Strength and one Opportunity for Growth.");
+                return;
+            }
+
+            let narrative = `PERFORMANCE & VALUES ASSESSMENT FOR ${tmName.toUpperCase()}\n\n`;
+
+            const strengthPhrases = selectedStrengths.map(key => strengthNarratives[key]);
+            narrative += `At RH, we believe deeply that the right people are our greatest asset, and ${tmName} continues to make a meaningful impact on our business and our culture. Most notably, ${tmName} ${strengthPhrases.join(". Additionally, they ")}.`;
+
+            const formattedAchievement = formatAchievementsNarrative(rawHighlights, tmName);
+            if (formattedAchievement) {
+                narrative += formattedAchievement;
+            }
+
+            const formattedMetrics = formatMetricsNarrative(rawMetrics, tmName);
+            if (formattedMetrics) {
+                narrative += formattedMetrics;
+            }
+
+            const oppPhrases = selectedOpportunities.map(key => getOpportunityNarrative(key, tmName));
+            narrative += `\n\nVISION FOR ${tmName.toUpperCase()}'S CONTINUED GROWTH & FUTURE IMPACT\n\n`;
+            narrative += `We are committed to fostering an environment where our people can continually get better, refine their craft, and reach their highest potential. ${oppPhrases.join(" ")}`;
+
+            narrative += `\n\nThrough focused coaching, strategic opportunities, and ongoing partnership, we will support ${tmName}'s development as they continue to elevate their impact, strengthen our organization, and shape the future of Team RH.`;
+
+            document.getElementById('leader-evaluation').value = narrative;
+
+            let goalsText = `DEVELOPMENT GOALS FOR ${tmName.toUpperCase()}\n\n`;
+            goalsText += "GOAL 1 (Core Leadership Focus):\n";
+            goalsText += `${getGoal1(selectedOpportunities[0], tmName)}\n\n`;
+
+            goalsText += "GOAL 2 (Expanded Capability Focus):\n";
+            if (selectedOpportunities.length > 1) {
+                goalsText += `${getGoal1(selectedOpportunities[1], tmName).replace('Goal 1:', 'Goal 2:')}\n\n`;
+            } else {
+                goalsText += `Goal 2: Maintain high energy and alignment with our Values while consistently executing daily responsibilities.\n\n`;
+            }
+
+            goalsText += "GOAL 3 (Values & Culture Goal):\n";
+            goalsText += `Goal 3: Actively embody RH's People First philosophy—removing obstacles for peers, championing quality in every detail, and bringing positive energy to Team RH.`;
+
+            if (rawMetrics.trim()) {
+                goalsText += `\n\nMETRIC TARGETS & KPI ALIGNMENT:\n• Continue tracking performance progress against benchmarks (${rawMetrics.trim()}) during regular 1-on-1 check-ins.`;
+            }
+
+            document.getElementById('generated-goals').value = goalsText;
+        }
+    </script>
+</body>
+</html>
